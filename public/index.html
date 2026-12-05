@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLens Pune — Multimodal Civic &amp; Accessibility Decoder</title>
+  <meta name="description" content="Decode Marathi, Hindi, and English Pune municipal notices, footpath hazards, and Pune Metro accessibility complaints with Gemini 3.5 Flash Lite." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar" role="banner">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+            <rect width="40" height="40" rx="10" fill="#17385c"/>
+            <path d="M7 28L15 13L23 23L33 11" stroke="#ec4899" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="33" cy="11" r="3.5" fill="#f9a8d4"/>
+            <circle cx="15" cy="13" r="3" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">CivicLens Pune</h1>
+            <span class="pink-line-pill">Pink Line Civic AI</span>
+          </div>
+          <p class="brand-subtitle">Municipal Notice Decoder &amp; Metro Accessibility Assistant</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls" role="toolbar" aria-label="Accessibility and API key controls">
+        <button
+          type="button"
+          id="btn-large-text"
+          class="a11y-btn"
+          aria-pressed="false"
+          title="Toggle Large Text mode"
+        >
+          <span aria-hidden="true">A+</span> Large Text
+        </button>
+        <button
+          type="button"
+          id="btn-high-contrast"
+          class="a11y-btn"
+          aria-pressed="false"
+          title="Toggle High Contrast mode"
+        >
+          <span aria-hidden="true">◐</span> High Contrast
+        </button>
+        <button
+          type="button"
+          id="btn-api-drawer"
+          class="api-key-btn"
+          aria-expanded="false"
+          aria-controls="api-key-drawer"
+        >
+          <span class="key-dot" id="api-status-dot" aria-hidden="true"></span>
+          <span>API Key</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Discreet Top-Right API Key Drawer -->
+    <div id="api-key-drawer" class="api-drawer" hidden>
+      <div class="container api-drawer-inner">
+        <div class="api-drawer-info">
+          <div class="api-drawer-title">
+            <strong>Gemini API Key (Local Testing)</strong>
+            <span id="api-key-badge" class="status-pill status-neutral">Checking server config...</span>
+          </div>
+          <p class="api-drawer-desc">
+            Reads <code>GEMINI_API_KEY</code> from server environment when deployed on Cloud Run. For local testing, optionally store a temporary key in browser <code>sessionStorage</code> (cleared when tab closes).
+          </p>
+        </div>
+        <form id="api-key-form" class="api-drawer-form">
+          <label for="api-key-input" class="sr-only">Gemini API Key</label>
+          <div class="api-input-group">
+            <input
+              type="password"
+              id="api-key-input"
+              placeholder="Paste AIza... key for this session"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="btn-toggle-key-vis" class="btn-ghost-sm" aria-label="Show or hide API key">Show</button>
+          </div>
+          <div class="api-drawer-actions">
+            <button type="submit" class="btn-primary-sm">Save to Session</button>
+            <button type="button" id="btn-clear-key" class="btn-ghost-sm">Clear</button>
+            <button type="button" id="btn-close-drawer" class="btn-ghost-sm">Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <!-- Error / Status Toast Banner -->
+    <div id="alert-banner" class="alert-banner" role="alert" hidden>
+      <div class="alert-banner-content">
+        <span id="alert-banner-icon" aria-hidden="true">⚠</span>
+        <span id="alert-banner-text"></span>
+      </div>
+      <button type="button" id="btn-dismiss-alert" class="btn-ghost-sm" aria-label="Dismiss alert">✕</button>
+    </div>
+
+    <!-- 3 One-Click Sample Presets -->
+    <section class="card samples-section" aria-labelledby="samples-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="samples-heading" class="section-title">Try a Pune Civic Sample (1-Click)</h2>
+          <p class="section-subtitle">Bundled local assets — works immediately with zero external image dependencies.</p>
+        </div>
+        <span class="model-chip">Model: <code>gemini-3.5-flash-lite</code></span>
+      </div>
+
+      <div class="samples-grid">
+        <button type="button" class="sample-card" data-sample="1">
+          <div class="sample-thumb-wrap">
+            <img src="/samples/sample-pmc-notice.svg" alt="Preview of Marathi PMC water-cut and road diversion notice" class="sample-thumb" />
+            <span class="sample-tag">Sample 1 · Notice</span>
+          </div>
+          <div class="sample-body">
+            <h3>Marathi PMC Water-Cut &amp; Road Diversion Notice</h3>
+            <p>Decodes a Marathi municipal circular into EN/MR/HI with affected Pune wards &amp; alternate routes.</p>
+          </div>
+        </button>
+
+        <button type="button" class="sample-card" data-sample="2">
+          <div class="sample-thumb-wrap">
+            <img src="/samples/sample-tactile-footpath.svg" alt="Preview of broken footpath and blocked yellow tactile path outside District Court Metro" class="sample-thumb" />
+            <span class="sample-tag">Sample 2 · Accessibility</span>
+          </div>
+          <div class="sample-body">
+            <h3>Blocked Tactile Path &amp; Broken Footpath</h3>
+            <p>District Court Metro Gate 2 hazard inspection, accessibility impact score &amp; PMC/Metro routing.</p>
+          </div>
+        </button>
+
+        <button type="button" class="sample-card" data-sample="3">
+          <div class="sample-thumb-wrap">
+            <img src="/samples/sample-hinjewadi-metro.svg" alt="Preview of Hinjewadi Phase 1 Metro station lift out of order and waterlogged ramp" class="sample-thumb" />
+            <span class="sample-tag">Sample 3 · Voice/Text</span>
+          </div>
+          <div class="sample-body">
+            <h3>Hindi/Marathi Commuter Complaint (Hinjewadi Phase 1)</h3>
+            <p>Multilingual commuter accessibility report for Pink Line lift failure &amp; flooded wheelchair ramp.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Input Composer Section -->
+    <section class="card composer-section" aria-labelledby="composer-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="composer-heading" class="section-title">Report a Civic Issue or Decode a Notice</h2>
+          <p class="section-subtitle">Upload or snap a photo, speak or type in Marathi / Hindi / English, or combine both.</p>
+        </div>
+      </div>
+
+      <form id="analyze-form" class="composer-grid">
+        <!-- Left Column: Photo Upload & Live Camera -->
+        <div class="input-panel">
+          <label class="field-label" for="photo-input">1. Photo Upload or Live Camera Capture</label>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload photo by clicking or dragging and dropping">
+            <input type="file" id="photo-input" accept="image/*" class="sr-only" />
+            <input type="file" id="camera-fallback-input" accept="image/*" capture="environment" class="sr-only" />
+
+            <div id="dropzone-empty" class="dropzone-empty">
+              <div class="dropzone-icon" aria-hidden="true">📷</div>
+              <p class="dropzone-title">Drag &amp; drop photo here</p>
+              <p class="dropzone-hint">Marathi/Hindi/English notice, broken footpath, waterlogging, or blocked tactile path</p>
+              <div class="dropzone-buttons">
+                <button type="button" id="btn-browse-photo" class="btn-secondary-sm">Choose Photo</button>
+                <button type="button" id="btn-open-camera" class="btn-pink-sm">Live Camera</button>
+              </div>
+            </div>
+
+            <div id="dropzone-preview" class="dropzone-preview" hidden>
+              <img id="preview-img" alt="Selected civic issue preview" />
+              <div class="preview-meta">
+                <span id="preview-label" class="preview-filename">image.png</span>
+                <button type="button" id="btn-remove-photo" class="btn-danger-sm">Remove Photo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Voice / Text Complaint + Station Selector -->
+        <div class="input-panel">
+          <div class="label-row">
+            <label class="field-label" for="complaint-text">2. Voice or Text Complaint (मराठी / हिंदी / English)</label>
+            <div class="voice-controls">
+              <label for="voice-lang" class="sr-only">Voice input language</label>
+              <select id="voice-lang" class="select-compact" title="Voice recognition language">
+                <option value="mr-IN">मराठी (mr-IN)</option>
+                <option value="hi-IN">हिंदी (hi-IN)</option>
+                <option value="en-IN">English (en-IN)</option>
+              </select>
+              <button type="button" id="btn-voice-record" class="btn-voice" aria-pressed="false">
+                <span class="mic-dot" aria-hidden="true"></span>
+                <span id="voice-btn-label">Voice Input</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="voice-status-bar" class="voice-status-bar" hidden>
+            <span class="pulse-ring" aria-hidden="true"></span>
+            <span id="voice-status-text">Listening... speak in Marathi, Hindi, or English</span>
+            <span id="voice-timer" class="voice-timer">00:00</span>
+          </div>
+
+          <div id="audio-clip-bar" class="audio-clip-bar" hidden>
+            <span id="audio-clip-label">Audio clip attached for Gemini analysis</span>
+            <div class="audio-clip-actions">
+              <audio id="audio-playback" controls></audio>
+              <button type="button" id="btn-remove-audio" class="btn-ghost-sm">Remove Audio</button>
+            </div>
+          </div>
+
+          <textarea
+            id="complaint-text"
+            rows="5"
+            placeholder="उदा. शिवाजीनगर मेट्रो गेट २ बाहेर फूटपाथ तुटलेला आहे... / हिंदी या English में समस्या लिखें या माइक बटन दबाएँ..."
+          ></textarea>
+
+          <div class="station-row">
+            <div class="station-field">
+              <label class="field-label" for="station-select">3. Pune Area / Metro Station (Optional)</label>
+              <select id="station-select">
+                <option value="">Auto-detect from photo or description</option>
+                <option value="Civil Court (District Court)">Civil Court (District Court) Interchange</option>
+                <option value="Shivajinagar">Shivajinagar Metro / Bus Hub</option>
+                <option value="Hinjewadi Phase 1">Hinjewadi Phase 1 (Pink Line)</option>
+                <option value="Baner">Baner / Balewadi High Street</option>
+                <option value="PCMC">PCMC (Pimpri-Chinchwad)</option>
+                <option value="Deccan Gymkhana">Deccan Gymkhana / JM Road</option>
+                <option value="Swargate">Swargate Multimodal Hub</option>
+                <option value="Kothrud / Vanaz">Kothrud / Vanaz</option>
+                <option value="Ruby Hall Clinic">Ruby Hall Clinic / Pune Station</option>
+                <option value="Viman Nagar">Viman Nagar / Nagar Road</option>
+                <option value="Hadapsar">Hadapsar / Magarpatta</option>
+                <option value="Wakad">Wakad / Hinjewadi Bridge</option>
+              </select>
+            </div>
+
+            <div class="submit-actions">
+              <button type="button" id="btn-clear-form" class="btn-ghost">Clear</button>
+              <button type="submit" id="btn-analyze" class="btn-primary">
+                <span>Analyze with Gemini</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Camera Modal -->
+    <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="camera-modal-title">Live Camera Capture</h3>
+          <button type="button" id="btn-close-camera" class="btn-ghost-sm" aria-label="Close camera">✕</button>
+        </div>
+        <div class="camera-viewport">
+          <video id="camera-video" autoplay playsinline muted></video>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-camera" class="btn-ghost">Cancel</button>
+          <button type="button" id="btn-snap-photo" class="btn-primary">Capture Photo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smooth Loading State -->
+    <section id="loading-section" class="card loading-card" aria-live="polite" hidden>
+      <div class="loading-inner">
+        <div class="spinner-ring" aria-hidden="true"></div>
+        <div class="loading-copy">
+          <h3>Gemini is analyzing...</h3>
+          <p id="loading-subtext">Reading multilingual signage, evaluating accessibility barriers, and preparing your Pune civic report.</p>
+        </div>
+      </div>
+      <div class="loading-bar-track" aria-hidden="true">
+        <div class="loading-bar-fill"></div>
+      </div>
+    </section>
+
+    <!-- Rich Structured Output UI -->
+    <section id="results-section" class="results-section" aria-live="polite" hidden>
+      <!-- Overview & Routing Header Card -->
+      <article class="card result-hero-card">
+        <div class="result-badges-row">
+          <span id="res-category" class="badge badge-category">Accessibility</span>
+          <span id="res-urgency" class="badge badge-urgency-high">High Urgency</span>
+          <span id="res-station-tag" class="badge badge-station" hidden></span>
+        </div>
+
+        <h2 id="res-title" class="result-title">Issue Title</h2>
+
+        <div class="routing-strip">
+          <div class="routing-item">
+            <span class="routing-label">Target Authority</span>
+            <strong id="res-authority" class="routing-value">Pune Metro (MahaMetro)</strong>
+          </div>
+          <div class="routing-divider" aria-hidden="true"></div>
+          <div class="routing-item">
+            <span class="routing-label">Assigned Department</span>
+            <strong id="res-department" class="routing-value">MahaMetro Accessibility Desk</strong>
+          </div>
+        </div>
+      </article>
+
+      <!-- Two-Column Insights Grid -->
+      <div class="results-grid">
+        <!-- Multilingual Summary + Read Aloud -->
+        <article class="card summary-card">
+          <div class="card-top-row">
+            <h3 class="card-heading">Plain-Language Summary</h3>
+            <button type="button" id="btn-read-aloud" class="btn-pink-outline" aria-pressed="false">
+              <span aria-hidden="true">🔊</span>
+              <span id="read-aloud-label">Read Aloud</span>
+            </button>
+          </div>
+
+          <div class="lang-tabs" role="tablist" aria-label="Summary language">
+            <button type="button" role="tab" class="lang-tab active" data-lang="english" aria-selected="true">English</button>
+            <button type="button" role="tab" class="lang-tab" data-lang="marathi" aria-selected="false">मराठी</button>
+            <button type="button" role="tab" class="lang-tab" data-lang="hindi" aria-selected="false">हिंदी</button>
+          </div>
+
+          <div id="res-summary-panel" class="summary-panel" role="tabpanel">
+            <p id="res-summary-text" class="summary-text"></p>
+          </div>
+        </article>
+
+        <!-- Accessibility Impact Meter + 3 Citizen Action Steps -->
+        <article class="card impact-card">
+          <h3 class="card-heading">Accessibility Impact Meter</h3>
+          <div class="impact-score-row">
+            <div class="impact-number-wrap">
+              <span id="res-impact-score" class="impact-number">8</span>
+              <span class="impact-denom">/ 10</span>
+            </div>
+            <span id="res-impact-label" class="impact-severity-pill">High Accessibility Barrier</span>
+          </div>
+
+          <div class="impact-meter" id="res-impact-meter" role="progressbar" aria-valuemin="1" aria-valuemax="10" aria-valuenow="8" aria-label="Accessibility impact score out of 10">
+            <!-- 10 segments rendered via JS -->
+          </div>
+          <div class="meter-scale" aria-hidden="true">
+            <span>1 · Minor</span>
+            <span>5 · Moderate</span>
+            <span>10 · Severe Barrier</span>
+          </div>
+
+          <hr class="card-divider" />
+
+          <h3 class="card-heading">Recommended Citizen Action Steps</h3>
+          <ol id="res-action-steps" class="action-steps-list"></ol>
+        </article>
+      </div>
+
+      <!-- Formal Grievance Draft Card -->
+      <article class="card grievance-card">
+        <div class="card-top-row">
+          <div>
+            <h3 class="card-heading">Ready-to-Submit Formal Grievance Draft</h3>
+            <p class="card-subheading">Pre-filled with Pune authority routing and date. You may edit before sending.</p>
+          </div>
+          <div class="grievance-actions">
+            <button type="button" id="btn-copy-letter" class="btn-secondary-sm">Copy Letter</button>
+            <a id="btn-mailto-letter" href="#" class="btn-primary-sm">Open in Email</a>
+            <a id="btn-whatsapp-share" href="#" target="_blank" rel="noopener noreferrer" class="btn-emerald-sm">Share via WhatsApp</a>
+          </div>
+        </div>
+
+        <label for="res-grievance-draft" class="sr-only">Formal Grievance Draft</label>
+        <textarea id="res-grievance-draft" class="grievance-textarea" rows="10"></textarea>
+      </article>
+
+      <!-- Collapsible Raw Gemini JSON Inspector -->
+      <details class="card json-inspector-card" id="raw-json-details">
+        <summary class="json-summary-toggle">
+          <span>Inspect Raw Gemini JSON</span>
+          <span class="json-hint">Strict schema output from <code>gemini-3.5-flash-lite</code></span>
+        </summary>
+        <div class="json-body">
+          <div class="json-toolbar">
+            <span id="json-timestamp" class="json-meta"></span>
+            <button type="button" id="btn-copy-json" class="btn-ghost-sm">Copy JSON</button>
+          </div>
+          <pre id="res-raw-json" class="json-pre"></pre>
+        </div>
+      </details>
+    </section>
+
+    <!-- Recent Pune Reports Live Feed -->
+    <section class="card feed-section" aria-labelledby="feed-heading">
+      <div class="section-header">
+        <div class="feed-title-group">
+          <h2 id="feed-heading" class="section-title">Recent Pune Reports</h2>
+          <span class="decoded-counter" id="total-decoded-badge">Total Issues Decoded: 0</span>
+        </div>
+        <button type="button" id="btn-clear-feed" class="btn-ghost-sm" hidden>Clear History</button>
+      </div>
+
+      <div id="feed-empty" class="feed-empty">
+        No reports analyzed yet in this browser. Try one of the 3 Pune samples above or upload a photo to start decoding.
+      </div>
+      <ul id="feed-list" class="feed-list" hidden></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>CivicLens Pune · Built for accessible, multilingual Pune civic action</span>
+      <span>Powered by Google GenAI SDK (<code>gemini-3.5-flash-lite</code>)</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

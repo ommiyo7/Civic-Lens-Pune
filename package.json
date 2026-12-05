@@ -1,0 +1,23 @@
+{
+  "name": "civiclens-pune",
+  "version": "1.0.0",
+  "description": "CivicLens Pune — Multimodal civic notice decoder & accessible grievance assistant powered by Gemini 3.5 Flash Lite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "pune",
+    "civic-tech",
+    "accessibility",
+    "gemini",
+    "pune-metro"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "express": "^5.1.0"
+  }
+}
